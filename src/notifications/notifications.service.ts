@@ -174,6 +174,32 @@ export class NotificationsService {
     });
   }
 
+  /**
+   * Obtener preferencias de usuario
+   */
+  async getUserPreferences(userId: string) {
+    const preferences = await this.prisma.notificationPreference.findUnique({
+      where: { userId },
+    });
+
+    // Retornar preferencias por defecto si no existen
+    if (!preferences) {
+      return {
+        userId,
+        emailEnabled: true,
+        pushEnabled: true,
+        discordEnabled: false,
+        matchReminders: true,
+        matchResults: true,
+        tournamentUpdates: true,
+        teamInvitations: true,
+        systemAnnouncements: true,
+      };
+    }
+
+    return preferences;
+  }
+
   // ============ MÉTODOS PRIVADOS ============
 
   private shouldSendNotification(preferences: any, type: NotificationType): boolean {
