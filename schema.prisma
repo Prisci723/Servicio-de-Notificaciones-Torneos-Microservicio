@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Tabla de notificaciones enviadas
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String   // Usuario destino
+  type        NotificationType
+  channel     NotificationChannel
+  title       String
+  message     String
+  metadata    Json?    // Datos adicionales (matchId, tournamentId, etc)
+  status      NotificationStatus @default(PENDING)
+  sentAt      DateTime?
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+  
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Preferencias de usuario
+model NotificationPreference {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  emailEnabled    Boolean  @default(true)
+  pushEnabled     Boolean  @default(true)
+  discordEnabled  Boolean  @default(false)
+  
+  // Tipos de notificaciones habilitados
+  matchReminders      Boolean @default(true)
+  matchResults        Boolean @default(true)
+  tournamentUpdates   Boolean @default(true)
+  teamInvitations     Boolean @default(true)
+  systemAnnouncements Boolean @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum NotificationType {
+  MATCH_REMINDER
+  MATCH_RESULT
+  TOURNAMENT_REGISTRATION_OPEN
+  TOURNAMENT_REGISTRATION_CLOSED
+  TOURNAMENT_BRACKET_UPDATED
+  TEAM_INVITATION
+  SYSTEM_ANNOUNCEMENT
+}
+
+enum NotificationChannel {
+  EMAIL
+  PUSH
+  DISCORD
+  TWITCH
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  READ
+}
